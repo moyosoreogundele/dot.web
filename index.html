@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>EduVault — Student Records</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="javasript" href="script.js">
+
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <header class="landing-header">
+    <div class="logo-icon">🎓</div>
+    <div class="logo-text">DOTIS<span>TECH</span></div>
+  </header>
+  <div class="landing-hero">
+    <div class="hero-left">
+      <div class="hero-badge">✦ Secure Student Records Platform</div>
+      <h1 class="hero-title">Managing Records<br>Has <span>Never Been Easier</span></h1>
+      <p class="hero-subtitle">DOTISTECH is a modern school records system. Admins manage students; students access their results securely.</p>
+      <div class="hero-stats">
+        <div><div class="stat-num">100%</div><div class="stat-label">Secure</div></div>
+        <div><div class="stat-num">∞</div><div class="stat-label">Records</div></div>
+        <div><div class="stat-num">6+</div><div class="stat-label">Subjects</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="login-card">
+        <h2 class="login-title">Welcome back 👋</h2>
+        <p class="login-sub">Sign in to access your portal.</p>
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchTab('admin')">🏫 Admin</button>
+          <button class="tab-btn" onclick="switchTab('student')">🎓 Student</button>
+        </div>
+        <div id="error-box" class="error-msg">⚠️ Invalid credentials. Please try again.</div>
+        <div class="field-group">
+          <label class="field-label" id="id-label">Admin ID</label>
+          <input class="field-input" id="login-id" type="text" placeholder="Enter your ID" autocomplete="off"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Password</label>
+          <input class="field-input" id="login-password" type="password" placeholder="Enter your password"/>
+        </div>
+        <button class="login-btn" onclick="handleLogin()">Sign In →</button>
+        <p class="login-hint" id="login-hint">Admin: ID = <code>admin</code> &nbsp;|&nbsp; Password = <code>admin123</code></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="app-topbar">
+    <div class="topbar-left">
+      <button class="hamburger" id="hamburger-btn" onclick="toggleDrawer()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-logo">Edu<span>Vault</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="header-avatar">A</div>
+        <div>
+          <div class="user-name" id="header-name">Admin</div>
+          <div class="user-role-chip" id="header-role">Administrator</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeDrawer()"></div>
+    <aside class="sidebar drawer" id="sidebar">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" data-page="dashboard" onclick="navTo('dashboard',this)"><span class="nav-icon">📊</span>Dashboard</button>
+      <button class="nav-item" data-page="students" onclick="navTo('students',this)"><span class="nav-icon">👨‍🎓</span>Students</button>
+      <button class="nav-item" data-page="search" onclick="navTo('search',this)"><span class="nav-icon">🔍</span>Search</button>
+      <div class="nav-section-label">Management</div>
+      <button class="nav-item" data-page="add-student" onclick="navTo('add-student',this);clearForm()"><span class="nav-icon">➕</span>Add Student</button>
+    </aside>
+
+    <main class="main-content">
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header"><h1 class="page-title">Dashboard</h1><p class="page-subtitle">School overview and performance.</p></div>
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Students</span>
+            <button class="btn btn-primary btn-sm" onclick="navTo('students',null)">View All</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Student</th><th>Class</th><th>Average</th><th>Grade</th></tr></thead><tbody id="dashboard-table"></tbody></table></div>
+          <div class="student-card-list" id="dashboard-cards" style="padding:10px;"></div>
+        </div>
+      </div>
+
+      <!-- STUDENTS -->
+      <div class="page" id="page-students">
+        <div class="page-header"><h1 class="page-title">All Students</h1><p class="page-subtitle">Manage student records and results.</p></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Student Records</span>
+            <div class="card-actions">
+              <div class="search-box"><span>🔍</span><input type="text" id="table-search" placeholder="Search…" oninput="filterStudents()"/></div>
+              <button class="btn btn-primary btn-sm" onclick="navTo('add-student',null);clearForm()">+ Add</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Student</th><th>Class</th><th>Gender</th><th>Avg</th><th>Grade</th><th>Actions</th></tr></thead><tbody id="students-table"></tbody></table></div>
+          <div class="student-card-list" id="students-cards" style="padding:10px;"></div>
+        </div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="page" id="page-search">
+        <div class="page-header"><h1 class="page-title">Search</h1><p class="page-subtitle">Find a student by name or ID.</p></div>
+        <div class="search-portal-box">
+          <div class="big-search"><input class="big-search-input" id="big-search-input" type="text" placeholder="Type student name or ID…" oninput="bigSearch()"/></div>
+        </div>
+        <div id="big-search-results"></div>
+      </div>
+
+      <!-- ADD / EDIT -->
+      <div class="page" id="page-add-student">
+        <div class="page-header"><h1 class="page-title" id="form-page-title">Add New Student</h1><p class="page-subtitle">Enter student details and subject scores.</p></div>
+        <div class="form-card">
+          <div class="form-grid">
+            <div class="field-group"><label class="field-label">First Name *</label><input class="field-input" id="f-first" type="text" placeholder="moyo"/></div>
+            <div class="field-group"><label class="field-label">Last Name *</label><input class="field-input" id="f-last" type="text" placeholder="xavinami"/></div>
+            <div class="field-group"><label class="field-label">Student ID *</label><input class="field-input" id="f-sid" type="text" placeholder="STT/CSE-001"/></div>
+            <div class="field-group"><label class="field-label">Password *</label><input class="field-input" id="f-pass" type="text" placeholder="Login password"/></div>
+            <div class="field-group"><label class="field-label">Class / Year</label><input class="field-input" id="f-class" type="text" placeholder="Grade 10A"/></div>
+            <div class="field-group"><label class="field-label">Gender</label><select class="field-input" id="f-gender"><option value="">Select…</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="field-group form-full"><label class="field-label">Email</label><input class="field-input" id="f-email" type="email" placeholder="student@gmail.com"/></div>
+          </div>
+          <div class="grades-section">
+            <div class="grades-title">📋 Subject Results (out of 100)</div>
+            <div class="grades-grid">
+              <div><div class="grade-label">Mathematics</div><input class="grade-input" id="g-math" type="number" min="0" max="100" placeholder="—"/></div>
+              <div><div class="grade-label">English</div><input class="grade-input" id="g-english" type="number" min="0" max="100" placeholder="—"/></div>
+              <div><div class="grade-label">Science</div><input class="grade-input" id="g-science" type="number" min="0" max="100" placeholder="—"/></div>
+              <div><div class="grade-label">History</div><input class="grade-input" id="g-history" type="number" min="0" max="100" placeholder="—"/></div>
+              <div><div class="grade-label">Geography</div><input class="grade-input" id="g-geo" type="number" min="0" max="100" placeholder="—"/></div>
+              <div><div class="grade-label">ICT / Computer</div><input class="grade-input" id="g-ict" type="number" min="0" max="100" placeholder="—"/></div>
+            </div>
+          </div>
+          <div id="form-error" class="form-msg"></div>
+          <div id="form-success" class="form-msg"></div>
+          <div style="margin-top:18px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+            <button class="btn btn-primary" onclick="saveStudent()" id="save-btn">Save Student</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDENT PORTAL -->
+      <div class="page" id="page-portal"><div id="portal-content"></div></div>
+    </main>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="bottom-nav-item active" onclick="navTo('dashboard',null);setBN(this)"><span class="bn-icon">📊</span><span class="bn-label">Dashboard</span></button>
+      <button class="bottom-nav-item" onclick="navTo('students',null);setBN(this)"><span class="bn-icon">👨‍🎓</span><span class="bn-label">Students</span></button>
+      <button class="bottom-nav-item" onclick="navTo('search',null);setBN(this)"><span class="bn-icon">🔍</span><span class="bn-label">Search</span></button>
+      <button class="bottom-nav-item" onclick="navTo('add-student',null);clearForm();setBN(this)"><span class="bn-icon">➕</span><span class="bn-label">Add</span></button>
+    </div>
+  </nav>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="modal-overlay" id="view-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h2 class="modal-title">Student Details</h2><button class="modal-close" onclick="closeModal('view-modal')">✕</button></div>
+    <div class="modal-body" id="view-modal-body"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('view-modal')">Close</button><button class="btn btn-primary" id="edit-from-view-btn">✏️ Edit</button></div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h2 class="modal-title">Confirm Delete</h2><button class="modal-close" onclick="closeModal('delete-modal')">✕</button></div>
+    <div class="modal-body"><p style="color:var(--text-muted);line-height:1.6;font-size:15px;">Delete <strong id="delete-name"></strong>? This cannot be undone.</p></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('delete-modal')">Cancel</button><button class="btn btn-danger" onclick="confirmDelete()">🗑 Delete</button></div>
+  </div>
+</div>
+<script>
+  const ADMIN={id:'admin',password:'admin123'};
+const COLORS=['#0d1b2a','#1e40af','#7c3aed','#047857','#b45309','#be123c','#0e7490'];
+let students=[
+  {id:'STU-001',password:'pass001',first:'Amara',last:'Osei',cls:'Grade 11A',gender:'Female',email:'amara@school.edu',grades:{Mathematics:88,English:92,Science:85,History:79,Geography:83,ICT:91}},
+  {id:'STU-002',password:'pass002',first:'Kwame',last:'Mensah',cls:'Grade 11A',gender:'Male',email:'kwame@school.edu',grades:{Mathematics:72,English:68,Science:77,History:81,Geography:74,ICT:70}},
+  {id:'STU-003',password:'pass003',first:'Fatima',last:'Al-Hassan',cls:'Grade 10B',gender:'Female',email:'fatima@school.edu',grades:{Mathematics:95,English:89,Science:97,History:88,Geography:93,ICT:96}},
+  {id:'STU-004',password:'pass004',first:'Daniel',last:'Boateng',cls:'Grade 10B',gender:'Male',email:'daniel@school.edu',grades:{Mathematics:61,English:55,Science:59,History:63,Geography:57,ICT:60}},
+  {id:'STU-005',password:'pass005',first:'Nadia',last:'Ibrahim',cls:'Grade 12A',gender:'Female',email:'nadia@school.edu',grades:{Mathematics:78,English:82,Science:80,History:76,Geography:85,ICT:79}},
+];
+let currentUser=null,currentRole=null,deleteTarget=null,editTarget=null,loginMode='admin';
+
+function switchTab(m){loginMode=m;document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(m==='admin'&&i===0)||(m==='student'&&i===1)));document.getElementById('id-label').textContent=m==='admin'?'Admin ID':'Student ID';document.getElementById('login-hint').innerHTML=m==='admin'?'Admin: ID = <code>admin</code> &nbsp;|&nbsp; Password = <code>admin123</code>':'Use your Student ID and assigned password.';document.getElementById('error-box').style.display='none';}
+
+function handleLogin(){
+  const id=document.getElementById('login-id').value.trim(),pw=document.getElementById('login-password').value.trim(),eb=document.getElementById('error-box');
+  if(loginMode==='admin'){if(id===ADMIN.id&&pw===ADMIN.password){currentUser={name:'Administrator',role:'Admin',avatar:'A'};currentRole='admin';launchApp();}else eb.style.display='block';}
+  else{const s=students.find(st=>st.id===id&&st.password===pw);if(s){currentUser=s;currentRole='student';launchApp();}else eb.style.display='block';}
+}
+function handleLogout(){currentUser=null;currentRole=null;document.getElementById('landing').style.display='flex';document.getElementById('app').style.display='none';document.getElementById('login-id').value='';document.getElementById('login-password').value='';document.getElementById('error-box').style.display='none';}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('landing').style.display!=='none')handleLogin();});
+
+function launchApp(){
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').style.display='flex';
+  if(currentRole==='admin'){
+    document.getElementById('header-avatar').textContent='A';document.getElementById('header-name').textContent='Administrator';document.getElementById('header-role').textContent='Admin';
+    document.getElementById('sidebar').style.display='';document.getElementById('bottom-nav').style.display='block';
+    navTo('dashboard',null);
+  } else {
+    const s=currentUser;
+    document.getElementById('header-avatar').textContent=s.first[0]+s.last[0];document.getElementById('header-name').textContent=s.first+' '+s.last;document.getElementById('header-role').textContent='Student · '+s.id;
+    document.getElementById('sidebar').style.display='none';document.getElementById('bottom-nav').style.display='none';document.getElementById('hamburger-btn').style.display='none';
+    renderPortal();showOnlyPage('page-portal');
+  }
+}
+
+function toggleDrawer(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebar-overlay').classList.toggle('open');}
+function closeDrawer(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebar-overlay').classList.remove('open');}
+
+function navTo(name,btn){
+  showOnlyPage('page-'+name);
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  closeDrawer();
+  if(name==='dashboard')renderDashboard();
+  if(name==='students')renderStudents();
+}
+function showOnlyPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function setBN(el){document.querySelectorAll('.bottom-nav-item').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+
+function avg(grades){const v=Object.values(grades).filter(x=>x!=='');return v.length?Math.round(v.reduce((a,b)=>a+Number(b),0)/v.length):0;}
+function getGrade(s){if(s>=90)return{letter:'A+',cls:'grade-a',badge:'badge-green'};if(s>=80)return{letter:'A',cls:'grade-a',badge:'badge-green'};if(s>=70)return{letter:'B',cls:'grade-b',badge:'badge-blue'};if(s>=60)return{letter:'C',cls:'grade-c',badge:'badge-gold'};if(s>=50)return{letter:'D',cls:'grade-d',badge:'badge-gold'};return{letter:'F',cls:'grade-f',badge:'badge-red'};}
+function colorFor(s){return COLORS[students.indexOf(s)%COLORS.length];}
+
+function renderDashboard(){
+  const avgs=students.map(s=>avg(s.grades)),schAvg=avgs.length?Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length):0;
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card navy"><span class="stat-card-icon">👨‍🎓</span><div class="stat-card-num">${students.length}</div><div class="stat-card-label">Total Students</div></div>
+    <div class="stat-card gold"><span class="stat-card-icon">📈</span><div class="stat-card-num">${schAvg}%</div><div class="stat-card-label">School Average</div></div>
+    <div class="stat-card green"><span class="stat-card-icon">✅</span><div class="stat-card-num">${avgs.filter(a=>a>=60).length}</div><div class="stat-card-label">Passing</div></div>
+    <div class="stat-card blue"><span class="stat-card-icon">⭐</span><div class="stat-card-num">${avgs.filter(a=>a>=80).length}</div><div class="stat-card-label">Top Performers</div></div>`;
+  const recent=[...students].slice(-5).reverse();
+  document.getElementById('dashboard-table').innerHTML=recent.map(s=>{const a=avg(s.grades),g=getGrade(a),c=colorFor(s);return`<tr><td><div class="student-name-cell"><div class="student-avatar" style="background:${c}">${s.first[0]}${s.last[0]}</div><div><div class="student-name">${s.first} ${s.last}</div><div class="student-id">${s.id}</div></div></div></td><td>${s.cls||'—'}</td><td><strong>${a}%</strong></td><td><span class="badge ${g.badge}">${g.letter}</span></td></tr>`;}).join('');
+  document.getElementById('dashboard-cards').innerHTML=recent.map(s=>studentCard(s,false)).join('');
+}
+
+function renderStudents(filter=''){
+  const q=filter.toLowerCase(),list=students.filter(s=>`${s.first} ${s.last} ${s.id} ${s.cls}`.toLowerCase().includes(q));
+  if(!list.length){document.getElementById('students-table').innerHTML=`<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🔎</div><div class="empty-text">No students found.</div></div></td></tr>`;document.getElementById('students-cards').innerHTML=`<div class="empty-state"><div class="empty-icon">🔎</div><div class="empty-text">No students found.</div></div>`;return;}
+  document.getElementById('students-table').innerHTML=list.map(s=>{const a=avg(s.grades),g=getGrade(a),c=colorFor(s);return`<tr><td><div class="student-name-cell"><div class="student-avatar" style="background:${c}">${s.first[0]}${s.last[0]}</div><div><div class="student-name">${s.first} ${s.last}</div><div class="student-id">${s.id}</div></div></div></td><td>${s.cls||'—'}</td><td>${s.gender||'—'}</td><td><strong>${a}%</strong></td><td><span class="badge ${g.badge}">${g.letter}</span></td><td><div style="display:flex;gap:5px;"><button class="btn btn-secondary btn-sm" onclick="viewStudent('${s.id}')">👁</button><button class="btn btn-secondary btn-sm" onclick="editStudent('${s.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="promptDelete('${s.id}')">🗑</button></div></td></tr>`;}).join('');
+  document.getElementById('students-cards').innerHTML=list.map(s=>studentCard(s,true)).join('');
+}
+
+function studentCard(s,showActions){const a=avg(s.grades),g=getGrade(a),c=colorFor(s);return`<div class="student-card"><div class="student-avatar" style="background:${c};width:42px;height:42px;font-size:15px;">${s.first[0]}${s.last[0]}</div><div class="student-card-info"><div class="student-card-name">${s.first} ${s.last}</div><div class="student-card-meta">${s.id} · ${s.cls||''}</div></div><div class="student-card-right"><div class="student-card-avg">${a}%</div><span class="badge ${g.badge}">${g.letter}</span>${showActions?`<div class="student-card-actions"><button class="btn btn-secondary btn-icon" onclick="viewStudent('${s.id}')">👁</button><button class="btn btn-secondary btn-icon" onclick="editStudent('${s.id}')">✏️</button><button class="btn btn-danger btn-icon" onclick="promptDelete('${s.id}')">🗑</button></div>`:''}</div></div>`;}
+
+function filterStudents(){renderStudents(document.getElementById('table-search').value);}
+
+function viewStudent(id){
+  const s=students.find(st=>st.id===id),a=avg(s.grades),g=getGrade(a),c=colorFor(s);
+  document.getElementById('view-modal-body').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--cream-dark);">
+      <div class="student-avatar" style="background:${c};width:50px;height:50px;font-size:18px;">${s.first[0]}${s.last[0]}</div>
+      <div style="flex:1;min-width:0;"><div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--navy)">${s.first} ${s.last}</div><div style="color:var(--text-muted);font-size:12px;margin-top:3px;">${s.id} · ${s.cls||''} · ${s.gender||''}</div>${s.email?`<div style="color:var(--text-muted);font-size:12px;">${s.email}</div>`:''}</div>
+      <div style="text-align:center;flex-shrink:0;"><div style="font-family:'Playfair Display',serif;font-size:28px;color:var(--navy);line-height:1">${a}%</div><span class="badge ${g.badge}">${g.letter}</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+      ${Object.entries(s.grades).map(([sub,score])=>{const sg=getGrade(Number(score));return`<div style="background:var(--cream);border-radius:10px;padding:11px;text-align:center;"><div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-bottom:5px;">${sub}</div><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--navy)">${score}</div><span class="badge ${sg.badge}" style="font-size:10px;">${sg.letter}</span></div>`;}).join('')}
+    </div>`;
+  document.getElementById('edit-from-view-btn').onclick=()=>{closeModal('view-modal');editStudent(id);};
+  openModal('view-modal');
+}
+
+function clearForm(){editTarget=null;document.getElementById('form-page-title').textContent='Add New Student';document.getElementById('save-btn').textContent='Save Student';['f-first','f-last','f-sid','f-pass','f-class','f-email'].forEach(id=>document.getElementById(id).value='');document.getElementById('f-gender').value='';['g-math','g-english','g-science','g-history','g-geo','g-ict'].forEach(id=>document.getElementById(id).value='');document.getElementById('form-error').className='form-msg';document.getElementById('form-success').className='form-msg';}
+
+function editStudent(id){editTarget=id;const s=students.find(st=>st.id===id);document.getElementById('form-page-title').textContent='Edit Student';document.getElementById('save-btn').textContent='Update Student';document.getElementById('f-first').value=s.first;document.getElementById('f-last').value=s.last;document.getElementById('f-sid').value=s.id;document.getElementById('f-pass').value=s.password;document.getElementById('f-class').value=s.cls||'';document.getElementById('f-gender').value=s.gender||'';document.getElementById('f-email').value=s.email||'';document.getElementById('g-math').value=s.grades.Mathematics||'';document.getElementById('g-english').value=s.grades.English||'';document.getElementById('g-science').value=s.grades.Science||'';document.getElementById('g-history').value=s.grades.History||'';document.getElementById('g-geo').value=s.grades.Geography||'';document.getElementById('g-ict').value=s.grades.ICT||'';navTo('add-student',null);}
+
+function saveStudent(){
+  const first=document.getElementById('f-first').value.trim(),last=document.getElementById('f-last').value.trim(),sid=document.getElementById('f-sid').value.trim(),pass=document.getElementById('f-pass').value.trim();
+  const errEl=document.getElementById('form-error'),sucEl=document.getElementById('form-success');
+  errEl.className='form-msg';sucEl.className='form-msg';
+  if(!first||!last||!sid||!pass){errEl.textContent='First name, last name, student ID and password are required.';errEl.className='form-msg error';return;}
+  if(students.find(s=>s.id===sid&&s.id!==editTarget)){errEl.textContent='A student with this ID already exists.';errEl.className='form-msg error';return;}
+  const n={id:sid,password:pass,first,last,cls:document.getElementById('f-class').value.trim(),gender:document.getElementById('f-gender').value,email:document.getElementById('f-email').value.trim(),grades:{Mathematics:Number(document.getElementById('g-math').value)||0,English:Number(document.getElementById('g-english').value)||0,Science:Number(document.getElementById('g-science').value)||0,History:Number(document.getElementById('g-history').value)||0,Geography:Number(document.getElementById('g-geo').value)||0,ICT:Number(document.getElementById('g-ict').value)||0}};
+  if(editTarget){students[students.findIndex(s=>s.id===editTarget)]=n;sucEl.textContent='✅ Student updated successfully!';}else{students.push(n);sucEl.textContent='✅ Student added successfully!';}
+  sucEl.className='form-msg success';editTarget=null;document.getElementById('save-btn').textContent='Save Student';document.getElementById('form-page-title').textContent='Add New Student';
+  setTimeout(()=>navTo('students',null),1200);
+}
+
+function promptDelete(id){deleteTarget=id;const s=students.find(st=>st.id===id);document.getElementById('delete-name').textContent=`${s.first} ${s.last}`;openModal('delete-modal');}
+function confirmDelete(){students=students.filter(s=>s.id!==deleteTarget);closeModal('delete-modal');renderStudents(document.getElementById('table-search').value);}
+
+function bigSearch(){
+  const q=document.getElementById('big-search-input').value.trim().toLowerCase(),con=document.getElementById('big-search-results');
+  if(!q){con.innerHTML='';return;}
+  const res=students.filter(s=>`${s.first} ${s.last} ${s.id} ${s.cls}`.toLowerCase().includes(q));
+  if(!res.length){con.innerHTML=`<div class="empty-state"><div class="empty-icon">🔎</div><div class="empty-text">No students found.</div></div>`;return;}
+  con.innerHTML=res.map(s=>{const a=avg(s.grades),g=getGrade(a),c=colorFor(s);return`<div class="search-result-row" onclick="viewStudent('${s.id}')"><div class="student-name-cell"><div class="student-avatar" style="background:${c}">${s.first[0]}${s.last[0]}</div><div><div class="student-name">${s.first} ${s.last}</div><div class="student-id">${s.id} · ${s.cls||''}</div></div></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><strong style="color:var(--navy)">${a}%</strong><span class="badge ${g.badge}">${g.letter}</span><span style="color:var(--text-muted)">›</span></div></div>`;}).join('');
+}
+
+function renderPortal(){
+  const s=currentUser,a=avg(s.grades),g=getGrade(a),c=colorFor(s);
+  const cards=Object.entries(s.grades).map(([sub,score])=>{const sg=getGrade(Number(score));return`<div class="result-card ${sg.cls}"><div class="result-subject">${sub}</div><div class="result-score">${score}</div><span class="result-grade badge ${sg.badge}">${sg.letter}</span></div>`;}).join('');
+  document.getElementById('portal-content').innerHTML=`
+    <div class="page-header"><h1 class="page-title">My Results</h1><p class="page-subtitle">Your academic performance summary.</p></div>
+    <div class="portal-hero">
+      <div class="portal-avatar" style="background:${c}">${s.first[0]}${s.last[0]}</div>
+      <div class="portal-info"><div class="portal-name">${s.first} ${s.last}</div><div class="portal-meta"><div class="portal-meta-item">🆔 <strong>${s.id}</strong></div><div class="portal-meta-item">🏫 <strong>${s.cls||'N/A'}</strong></div>${s.email?`<div class="portal-meta-item">✉️ <strong>${s.email}</strong></div>`:''}<div class="portal-meta-item">⚥ <strong>${s.gender||'N/A'}</strong></div></div></div>
+    </div>
+    <div class="avg-banner">
+      <div><div class="avg-label">Overall Average</div><div class="avg-value">${a}%</div></div>
+      <div><div class="avg-label">Grade</div><div style="font-family:'Playfair Display',serif;font-size:26px;color:var(--cream)">${g.letter}</div></div>
+      <div><div class="avg-label">Subjects</div><div style="font-family:'Playfair Display',serif;font-size:26px;color:var(--cream)">${Object.keys(s.grades).length}</div></div>
+      <div class="avg-desc">${a>=80?'🌟 Excellent performance! Keep it up.':a>=60?'👍 Good standing. Keep improving!':'⚠️ Needs improvement. Talk to your teacher.'}</div>
+    </div>
+    <div class="results-grid">${cards}</div>`;
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+// 1. Initialize data from LocalStorage or start with an empty array
+let records = JSON.parse(localStorage.getItem('myRecords')) || [];
+
+// 2. Select your HTML elements (update IDs to match your HTML)
+const recordForm = document.getElementById('recordForm');
+const recordInput = document.getElementById('recordInput');
+const recordList = document.getElementById('recordList');
+
+// 3. Function to display records on the screen
+function displayRecords() {
+    recordList.innerHTML = ''; // Clear current view
+    records.forEach((record, index) => {
+        const li = document.createElement('li');
+        li.textContent = record;
+        
+        // Optional: Add a delete button to each record
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.onclick = () => deleteRecord(index);
+        
+        li.appendChild(deleteBtn);
+        recordList.appendChild(li);
+    });
+}
+
+// 4. Function to add a new record and SAVE permanently
+function addRecord(e) {
+    e.preventDefault();
+    const newRecord = recordInput.value.trim();
+    
+    if (newRecord !== '') {
+        records.push(newRecord); // Add to local array
+        saveToLocalStorage();    // Permanent save
+        displayRecords();        // Update UI
+        recordInput.value = '';  // Clear input field
+    }
+}
+
+// 5. Function to delete a record and update permanent storage
+function deleteRecord(index) {
+    records.splice(index, 1);
+    saveToLocalStorage();
+    displayRecords();
+}
+
+// 6. The "Permanent Storage" logic
+function saveToLocalStorage() {
+    // LocalStorage only stores strings, so we must stringify the array
+    localStorage.setItem('myRecords', JSON.stringify(records));
+}
+
+// 7. Event Listener for form submission
+recordForm.addEventListener('submit', addRecord);
+
+// 8. Initial Load: Run displayRecords when page opens
+displayRecords();
+
+</script>
+</body>
+</html>
